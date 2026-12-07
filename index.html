@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Vitality & Wellness Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f2eb;
+      --card: #fffdf9;
+      --card-alt: #efe9de;
+      --border: #e2d9ca;
+      --text: #2c241d;
+      --muted: #6e6256;
+      --accent: #4a3728;
+      --accent-soft: #e6ddd0;
+      --green: #2f6b47;
+      --green-bg: #e5f1ea;
+      --amber: #9a5b13;
+      --amber-bg: #faeedc;
+      --blue: #28587b;
+      --blue-bg: #e5eff6;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .date-line {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    h1 {
+      margin: 4px 0 0;
+      font-size: 22px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .cycle-pill {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .cycle-pill small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .cycle-pill strong {
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Sticky Top Tabs */
+    .tabs {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(44, 36, 29, 0.06);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Cards & Sections */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .card-alt {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card-alt);
+      color: var(--muted);
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue); }
+
+    /* Progress Bars */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e3dacb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.green {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .btn.small {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* Conditioning Card */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .seg {
+      height: 10px;
+      border-radius: 4px;
+      background: #e3dacb;
+    }
+    .seg.done { background: var(--green); }
+
+    /* Checklist Items */
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .meal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .supp-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbf8f3;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .supp-item:last-child { margin-bottom: 0; }
+    .supp-item.checked {
+      background: var(--card-alt);
+      opacity: 0.78;
+    }
+    .supp-item.off-cycle {
+      opacity: 0.55;
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: #fff;
+      color: #fff;
+    }
+    .supp-item.checked .check-box {
+      background: var(--accent);
+    }
+    .supp-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .supp-item.checked .supp-name {
+      text-decoration: line-through;
+    }
+    .supp-dose {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 1px;
+    }
+    .supp-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Timer Box */
+    .timer-display {
+      text-align: center;
+      background: var(--card-alt);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 10px 0;
+    }
+    .timer-phase {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green);
+    }
+    .timer-clock {
+      font-size: 40px;
+      font-weight: 800;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Week Strip */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .day-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 3px;
+      text-align: center;
+      background: #fbf8f3;
+      font-size: 11px;
+    }
+    .day-cell.today {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .day-cell strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .day-cell span { display: block; font-size: 9px; line-height: 1.25; }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      background: #fbf8f3;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    ul.clean-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    ul.clean-list li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="date-line"><span class="dot"></span><span id="dateLabel">TODAY</span></div>
+          <h1>Daily Vitality &amp; Wellness</h1>
+        </div>
+        <div class="cycle-pill">
+          <small>Cycle Mode</small>
+          <strong id="cycleLabel">Mon–Fri Active</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="stackTab">Today's Stack</button>
+      <button class="tab-btn" data-tab="peTab">Pelvic &amp; PE</button>
+      <button class="tab-btn" data-tab="cycleTab">Cycle &amp; Reload</button>
+    </div>
+
+    <div id="stackTab" class="view active">
+      <div class="card" id="dailyFocusCard"></div>
+
+      <div class="card-alt">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Daily Supplement Completion</div>
+            <strong id="progressText" style="font-size:15px;">0 of 0 completed</strong>
+          </div>
+          <button class="btn small" id="resetTodayBtn">Reset Today</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div id="suppContainer"></div>
+
+      <div class="card-alt">
+        <div class="eyebrow">Quick Reminders</div>
+        <ul class="clean-list">
+          <li>Take <strong>Zinc + Copper</strong> with a full dinner to prevent stomach upset.</li>
+          <li><strong>Swanson Pygeum</strong> absorbs best with meals containing fat and <strong>Sunflower Lecithin</strong>.</li>
+          <li>Space <strong>L-Arginine Pro</strong> 60–90 minutes before workouts or evening sessions.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="peTab" class="view">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Tue • Thu • Sat • Post-Restroom</div>
+            <div class="meal-title">Rotational Stretches</div>
+          </div>
+          <span class="badge blue" id="stretchBadge">0 / 8 Done</span>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin:8px 0;">
+          Incorporate after restroom breaks throughout the day (aim for at least <strong>8 sessions</strong> on Tue/Thu/Sat). Keep gentle, steady tension in a relaxed state.
+        </p>
+        <div class="seg-bar" id="stretchSegments"></div>
+        <div class="row-between" style="margin-top:12px;">
+          <button class="btn small" id="stretchMinusBtn">−1 Stretch</button>
+          <button class="btn green" id="stretchPlusBtn">+1 Rotational Stretch</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Mon • Wed • Fri • Conditioning</div>
+            <div class="meal-title">Jelqing Session</div>
+          </div>
+          <span class="badge green" id="jelqBadge">Pending</span>
+        </div>
+        <ul class="clean-list">
+          <li><strong>Warm-Up (5 min):</strong> Warm towel or shower before starting.</li>
+          <li><strong>Engorgement:</strong> Keep at 40–60% (never at 100% full rigidity) with plenty of lubrication.</li>
+          <li><strong>Pace:</strong> Slow 2–3 second strokes from base to just below the glans; stop immediately if any pain or numbness occurs.</li>
+        </ul>
+        <div class="row-between" style="margin-top:12px;">
+          <button class="btn primary" id="toggleJelqBtn">Mark Jelqing Complete</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">3–4 Days / Week • Never Daily</div>
+            <div class="meal-title">Pelvic Floor Interval Coach</div>
+          </div>
+          <span class="badge" id="kegelModeLabel">Standard Kegels</span>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="btn small primary" id="modeStdBtn">Standard (3×10)</button>
+          <button class="btn small" id="modeRevBtn">Reverse (2×8)</button>
+        </div>
+
+        <div class="timer-display">
+          <div class="timer-phase" id="timerPhase">READY</div>
+          <div class="timer-clock" id="timerClock">00:04</div>
+          <div class="timer-sub" id="timerSub">Set 1 of 3 • Rep 1 of 10 (4s Hold / 5s Relax)</div>
+        </div>
+
+        <div class="row-between">
+          <button class="btn primary" id="timerStartBtn">Start Interval</button>
+          <button class="btn" id="timerResetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cycleTab" class="view">
+      <div class="card">
+        <div class="eyebrow">Weekly Herbal &amp; PE Rhythm</div>
+        <div class="meal-title">7-Day Master Schedule</div>
+        <div class="week-grid" id="weekGrid"></div>
+        <p style="font-size:12px; color:var(--muted); margin:10px 0 0;">
+          <strong>Mon–Fri:</strong> Full Stack (Tongkat On) • <strong>Sat–Sun:</strong> Herbal Reset (Tongkat &amp; HGW Off)
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Daily Hydration</div>
+            <strong style="font-size:22px;" id="waterText">0 oz</strong>
+            <span style="font-size:13px; color:var(--muted);"> / 96 oz goal</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn small" id="waterMinusBtn">−8</button>
+            <button class="btn primary small" id="waterPlusBtn">+8 oz</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="waterBar" style="background:var(--blue);"></div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin:8px 0 0;">
+          Front-load 16–24 oz of water 2–3 hours before peak sessions for optimal volume and clarity.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Reload &amp; Prostate Cadence</div>
+            <div class="meal-title" id="reloadTimerText">No session logged yet</div>
+          </div>
+          <span class="badge green" id="monthCountBadge">0 in last 30d</span>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin:8px 0 12px;" id="reloadStatusNote">
+          Peak accessory gland reload window is 48–72 hours after your last full release, while targeting ~21+ releases per month (~5/week) for prostate health.
+        </p>
+        <div class="row-between">
+          <button class="btn primary" id="logReleaseBtn">Log Release Now</button>
+          <button class="btn small" id="undoReleaseBtn">Undo Last</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Data Persistence &amp; Backup</div>
+        <div class="meal-title">Save / Restore Logs</div>
+        <p style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
+          If viewing inside a sandboxed embed that clears storage on close, copy your quick save code or download a backup file anytime.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn primary small" id="copyCodeBtn">Copy Save Code</button>
+          <button class="btn small" id="loadCodeBtn">Paste &amp; Restore Code</button>
+          <button class="btn small" id="exportJsonBtn">Export .JSON</button>
+          <button class="btn small" id="importJsonBtn">Import .JSON</button>
+          <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+        </div>
+        <textarea id="saveCodeBox" class="code-box" placeholder="Save code appears here when copied, or paste a saved code here and tap 'Paste & Restore Code'..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "vitality_wellness_tracker_v3";
+
+      const SUPPLEMENTS = [
+        {
+          meal: "Morning",
+          tag: "Empty Stomach",
+          items: [
+            { id: "arg_am", name: "L-Arginine Pro", dose: "1 scoop in water", note: "Absorbs best away from heavy protein meals", weekendOff: false },
+            { id: "tongkat", name: "Tongkat Ali Extract", dose: "1/16 tsp (~100 mg)", note: "5 days on (Mon–Fri) / 2 days off (Sat–Sun)", weekendOff: true }
+          ]
+        },
+        {
+          meal: "Lunch",
+          tag: "With Food + Fat",
+          items: [
+            { id: "pyg_lunch", name: "Swanson Pygeum", dose: "1 capsule (26 mg phytosterols)", note: "Take with meal + lecithin for absorption", weekendOff: false },
+            { id: "lec_lunch", name: "Sunflower Lecithin", dose: "1 softgel (1,200 mg)", note: "Supports phospholipid & fluid volume", weekendOff: false },
+            { id: "cistanche", name: "Cistanche Extract", dose: "1/2 to 1 tsp", note: "Mix in tea, coffee, or smoothie", weekendOff: false }
+          ]
+        },
+        {
+          meal: "Pre-Workout / Evening",
+          tag: "60–90 Min Prior",
+          items: [
+            { id: "arg_pm", name: "L-Arginine Pro (Optional 2nd Scoop)", dose: "1/2 to 1 scoop", note: "Time 60–90 min before gym or intimacy", weekendOff: false },
+            { id: "hgw", name: "Horny Goat Weed", dose: "1/2 to 1 tsp (Targeted)", note: "Use on active intimacy evenings; off on weekend reset", weekendOff: true }
+          ]
+        },
+        {
+          meal: "Dinner",
+          tag: "With Full Meal",
+          items: [
+            { id: "pyg_dinner", name: "Swanson Pygeum", dose: "1 capsule", note: "Second daily dose for steady gland support", weekendOff: false },
+            { id: "lec_dinner", name: "Sunflower Lecithin", dose: "1 softgel (1,200 mg)", note: "Total 2,400 mg/day with lunch dose", weekendOff: false },
+            { id: "zinc", name: "Zinc + Copper", dose: "30 mg Zinc / 2 mg Copper", note: "Always take with dinner to prevent nausea", weekendOff: false }
+          ]
+        },
+        {
+          meal: "Bedtime",
+          tag: "30–60 Min Prior",
+          items: [
+            { id: "mag", name: "Magnesium Glycinate", dose: "200–300 mg elemental", note: "Supports deep sleep & smooth-muscle relaxation", weekendOff: false }
+          ]
+        }
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function defaultState() {
+        return { days: {}, releases: [] };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            days: parsed.days && typeof parsed.days === "object" ? parsed.days : {},
+            releases: Array.isArray(parsed.releases) ? parsed.releases : []
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getDayData(key) {
+        if (!state.days[key]) {
+          state.days[key] = { checked: {}, waterOz: 0, stretches: 0, jelqDone: false };
+        }
+        return state.days[key];
+      }
+
+      function renderAll() {
+        const now = new Date();
+        const dow = now.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const todayKey = getTodayKey();
+        const d
