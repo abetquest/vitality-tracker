@@ -39,7 +39,8 @@ h1{margin:3px 0 0;font-size:20px}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
 .dc{border:1px solid var(--bdr);border-radius:9px;padding:6px 2px;text-align:center;background:#fbf8f3;font-size:10px}
 .dc.td{background:var(--acc);color:#fff;border-color:var(--acc)}.dc span{display:block;font-size:9px}
-textarea{width:100%;min-height:60px;border:1px solid var(--bdr);border-radius:9px;padding:7px;font-family:monospace;font-size:11px;background:#fbf8f3;margin-top:7px}
+textarea{width:100%;min-height:56px;border:1px solid var(--bdr);border-radius:9px;padding:7px;font-family:inherit;font-size:12px;background:#fbf8f3;margin-top:7px}
+.nitem{border:1px solid var(--bdr);border-radius:9px;padding:8px;background:#fbf8f3;margin-top:6px;font-size:12px}
 ul{margin:5px 0 0;padding-left:18px;font-size:12px}li{margin-bottom:4px}
 </style>
 </head>
@@ -94,13 +95,18 @@ ul{margin:5px 0 0;padding-left:18px;font-size:12px}li{margin-bottom:4px}
       <div class="row"><button class="btn p" onclick="logRel()">Log Release Now</button><button class="btn" onclick="undRel()">Undo Last</button></div>
     </div>
     <div class="card">
+      <div class="row"><div><div class="eye">Adjustments &amp; Observations</div><div class="ttl">Notes &amp; Changes Log</div></div><button class="btn p" onclick="addNt()">Add Note</button></div>
+      <textarea id="ntIn" placeholder="Log dose tweaks, response notes, or schedule changes..."></textarea>
+      <div id="ntList"></div>
+    </div>
+    <div class="card">
       <div class="eye">Backup &amp; Restore</div><div class="ttl">Save / Load Data</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
         <button class="btn p" onclick="cpCd()">Copy Code</button><button class="btn" onclick="ldCd()">Restore Code</button>
         <button class="btn" onclick="exJs()">Export .JSON</button><button class="btn" onclick="document.getElementById('fi').click()">Import .JSON</button>
         <input type="file" id="fi" accept=".json" style="display:none" onchange="imJs(event)" />
       </div>
-      <textarea id="cdBox" placeholder="Save code appears here..."></textarea>
+      <textarea id="cdBox" style="font-family:monospace;font-size:11px" placeholder="Save code appears here..."></textarea>
     </div>
   </div>
 </div>
@@ -113,8 +119,8 @@ const SUPS=[
   {m:"Dinner",t:"With Full Meal",i:[{id:"p2",n:"Swanson Pygeum",d:"1 capsule",o:"2nd daily dose",w:0},{id:"l2",n:"Sunflower Lecithin",d:"1 softgel (1,200 mg)",o:"2,400 mg/day total",w:0},{id:"zn",n:"Zinc + Copper",d:"30 mg / 2 mg",o:"With full meal",w:0}]},
   {m:"Bedtime",t:"30–60 Min Prior",i:[{id:"mg",n:"Magnesium Glycinate",d:"200–300 mg elemental",o:"Sleep & smooth muscle",w:0}]}
 ];
-let st={days:{},rel:[]};
-try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);st={days:p.days||{},rel:p.rel||[]}}}catch(e){}
+let st={days:{},rel:[],notes:[]};
+try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);st={days:p.days||{},rel:p.rel||[],notes:p.notes||[]}}}catch(e){}
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const tk=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const gd=k=>(st.days[k]||(st.days[k]={c:{},w:0,s:0,j:false}));
@@ -126,10 +132,12 @@ function addWtr(n){const d=gd(tk());d.w=Math.max(0,(d.w||0)+n);sv();rnd()}
 function logRel(){st.rel.push(Date.now());sv();rnd()}
 function undRel(){st.rel.pop();sv();rnd()}
 function rstDay(){st.days[tk()]={c:{},w:0,s:0,j:false};sv();rnd()}
+function addNt(){const i=document.getElementById("ntIn"),v=i.value.trim();if(!v)return;const d=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});st.notes.unshift({d:d,t:v});i.value="";sv();rnd()}
+function delNt(idx){st.notes.splice(idx,1);sv();rnd()}
 function cpCd(){const c=JSON.stringify(st),b=document.getElementById("cdBox");b.value=c;b.select();try{navigator.clipboard.writeText(c)}catch(e){}}
-function ldCd(){try{const p=JSON.parse(document.getElementById("cdBox").value.trim());st={days:p.days||{},rel:p.rel||[]};sv();rnd()}catch(e){alert("Invalid code")}}
+function ldCd(){try{const p=JSON.parse(document.getElementById("cdBox").value.trim());st={days:p.days||{},rel:p.rel||[],notes:p.notes||[]};sv();rnd()}catch(e){alert("Invalid code")}}
 function exJs(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:"application/json"}));a.download="vitality-"+tk()+".json";a.click()}
-function imJs(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{try{const p=JSON.parse(x.target.result);st={days:p.days||{},rel:p.rel||[]};sv();rnd()}catch(z){alert("Bad file")}};r.readAsText(f)}
+function imJs(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{try{const p=JSON.parse(x.target.result);st={days:p.days||{},rel:p.rel||[],notes:p.notes||[]};sv();rnd()}catch(z){alert("Bad file")}};r.readAsText(f)}
 function rnd(){
   const now=new Date(),dow=now.getDay(),wknd=dow===0||dow===6,d=gd(tk());
   document.getElementById("dtLbl").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
@@ -156,6 +164,7 @@ function rnd(){
   const ms=Date.now(),rec=st.rel.filter(t=>ms-t<=2592e6);
   document.getElementById("cntBdg").textContent=rec.length+" / 21+ (30d)";
   if(st.rel.length){const hr=Math.floor((ms-st.rel[st.rel.length-1])/36e5);document.getElementById("relTxt").textContent=hr+" hrs since release";document.getElementById("relNt").textContent=hr>=48&&hr<=72?"Inside 48–72h peak reload window!":hr<48?(48-hr)+"h until 48h peak window.":"Past 72h—full gland reserve."}
+  document.getElementById("ntList").innerHTML=(st.notes||[]).map((n,i)=>'<div class="nitem"><div class="row"><span class="eye" style="margin:0">'+n.d+'</span><button class="btn" style="padding:2px 6px;font-size:10px" onclick="delNt('+i+')">×</button></div><div style="margin-top:3px">'+n.t.replace(/</g,"&lt;")+'</div></div>').join("");
 }
 let md="std",run=0,tm=null,ph="h",sc=4,rp=1,stN=1;
 const cfg=()=>md==="std"?{s:3,r:10,h:4,x:5,hl:"SQUEEZE",xl:"RELAX"}:{s:2,r:8,h:5,x:4,hl:"BELLY DROP",xl:"NEUTRAL"};
@@ -168,4 +177,3 @@ rnd();rstTmr();
 </script>
 </body>
 </html>
-
