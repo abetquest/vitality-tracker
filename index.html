@@ -62,7 +62,7 @@ ul{margin:5px 0 0;padding-left:18px;font-size:12px}li{margin-bottom:4px}
       <div class="trk"><div class="fil" id="prgBar"></div></div>
     </div>
     <div id="supBox"></div>
-    <div class="alt"><div class="eye">Reminders</div><ul><li>Take <strong>Zinc + Copper</strong> with a full dinner.</li><li>Take <strong>Pygeum</strong> with fat-containing meals + <strong>Sunflower Lecithin</strong>.</li><li>Space <strong>L-Arginine Pro</strong> 60–90 min before workouts or sessions.</li></ul></div>
+    <div class="alt"><div class="eye">Reminders</div><ul><li>Take <strong>L-Arginine Pro</strong> 20–30 min before oatmeal; take <strong>Pygeum + Lecithin</strong> with breakfast.</li><li>Take <strong>Zinc + Copper</strong> with a full dinner.</li><li>Space evening <strong>L-Arginine Pro</strong> 60–90 min before workouts or sessions.</li></ul></div>
   </div>
   <div id="t2" class="vw">
     <div class="card">
@@ -81,6 +81,7 @@ ul{margin:5px 0 0;padding-left:18px;font-size:12px}li{margin-bottom:4px}
       <div style="display:flex;gap:6px;margin-top:8px"><button class="btn p" id="mStd" onclick="setMod('std')">Standard (3×10)</button><button class="btn" id="mRev" onclick="setMod('rev')">Reverse (2×8)</button></div>
       <div class="tbox"><div class="dt" id="tPhs">READY</div><div class="tclk" id="tClk">00:04</div><div class="nt" id="tSub">Set 1/3 • Rep 1/10 (4s/5s)</div></div>
       <div class="row"><button class="btn p" id="tBtn" onclick="togTmr()">Start Interval</button><button class="btn" onclick="rstTmr()">Reset</button></div>
+      <div id="pfBox" style="margin-top:10px"></div>
     </div>
   </div>
   <div id="t3" class="vw">
@@ -113,11 +114,31 @@ ul{margin:5px 0 0;padding-left:18px;font-size:12px}li{margin-bottom:4px}
 <script>
 const K="vitality_v4";
 const SUPS=[
-  {m:"Morning",t:"Empty Stomach",i:[{id:"a1",n:"L-Arginine Pro",d:"1 scoop in water",o:"Away from heavy protein",w:0},{id:"tk",n:"Tongkat Ali",d:"1/16 tsp (~100 mg)",o:"Mon–Fri ON / Sat–Sun OFF",w:1}]},
-  {m:"Lunch",t:"With Food + Fat",i:[{id:"p1",n:"Swanson Pygeum",d:"1 capsule",o:"With meal + lecithin",w:0},{id:"l1",n:"Sunflower Lecithin",d:"1 softgel (1,200 mg)",o:"Phospholipid support",w:0},{id:"ci",n:"Cistanche Extract",d:"1/2–1 tsp",o:"In tea/coffee/smoothie",w:0}]},
-  {m:"Pre-Workout / Evening",t:"60–90 Min Prior",i:[{id:"a2",n:"L-Arginine Pro (Optional)",d:"1/2–1 scoop",o:"60–90 min before session",w:0},{id:"hg",n:"Horny Goat Weed",d:"1/2–1 tsp (Targeted)",o:"Active evenings; off weekends",w:1}]},
-  {m:"Dinner",t:"With Full Meal",i:[{id:"p2",n:"Swanson Pygeum",d:"1 capsule",o:"2nd daily dose",w:0},{id:"l2",n:"Sunflower Lecithin",d:"1 softgel (1,200 mg)",o:"2,400 mg/day total",w:0},{id:"zn",n:"Zinc + Copper",d:"30 mg / 2 mg",o:"With full meal",w:0}]},
-  {m:"Bedtime",t:"30–60 Min Prior",i:[{id:"mg",n:"Magnesium Glycinate",d:"200–300 mg elemental",o:"Sleep & smooth muscle",w:0}]}
+  {m:"Morning / Breakfast",t:"Empty Stomach → Meal",i:[
+    {id:"a1",n:"L-Arginine Pro",d:"1 scoop in water",o:"First on empty stomach (20–30m pre-meal)",w:0},
+    {id:"tk",n:"Tongkat Ali",d:"1/16 tsp (~100 mg)",o:"Mon–Fri ON / Sat–Sun OFF",w:1},
+    {id:"p1",n:"Swanson Pygeum",d:"1 capsule",o:"With oatmeal + MCT oil & lecithin",w:0},
+    {id:"l1",n:"Sunflower Lecithin",d:"1 softgel (1,200 mg)",o:"With breakfast for lipid absorption",w:0}
+  ]},
+  {m:"Lunch",t:"Midday",i:[
+    {id:"ci",n:"Cistanche Extract",d:"1/2–1 tsp",o:"In tea, coffee, or smoothie",w:0}
+  ]},
+  {m:"Pre-Workout / Evening",t:"60–90 Min Prior",i:[
+    {id:"a2",n:"L-Arginine Pro (Optional)",d:"1/2–1 scoop",o:"60–90 min before session",w:0},
+    {id:"hg",n:"Horny Goat Weed",d:"1/2–1 tsp (Targeted)",o:"Active evenings; off weekends",w:1}
+  ]},
+  {m:"Dinner",t:"With Full Meal",i:[
+    {id:"p2",n:"Swanson Pygeum",d:"1 capsule",o:"2nd daily dose",w:0},
+    {id:"l2",n:"Sunflower Lecithin",d:"1 softgel (1,200 mg)",o:"2,400 mg/day total",w:0},
+    {id:"zn",n:"Zinc + Copper",d:"30 mg / 2 mg",o:"With full meal",w:0}
+  ]},
+  {m:"Bedtime",t:"30–60 Min Prior",i:[
+    {id:"mg",n:"Magnesium Glycinate",d:"200–300 mg elemental",o:"Sleep & smooth muscle",w:0}
+  ]}
+];
+const PFS=[
+  {id:"pf_std",n:"Standard Kegels (3×10)",d:"4s squeeze / 5s relax • 3–4×/wk"},
+  {id:"pf_rev",n:"Reverse Kegels (2×8)",d:"5s gentle drop / 4s neutral • 3–4×/wk"}
 ];
 let st={days:{},rel:[],notes:[]};
 try{const r=localStorage.getItem(K);if(r){const p=JSON.parse(r);st={days:p.days||{},rel:p.rel||[],notes:p.notes||[]}}}catch(e){}
@@ -157,6 +178,7 @@ function rnd(){
   document.getElementById("strSeg").innerHTML=s2;
   const jb=document.getElementById("jlqBdg");jb.textContent=d.j?"Completed":(isJ?"Scheduled":"Off Day");
   document.getElementById("jlqBtn").textContent=d.j?"✓ Completed (Undo)":"Mark Jelqing Complete";
+  document.getElementById("pfBox").innerHTML=PFS.map(p=>{const ck=!!d.c[p.id];return'<div class="itm '+(ck?"chk":"")+'" onclick="togS(\''+p.id+'\')"><div class="box">'+(ck?"✓":"")+'</div><div style="flex:1"><div class="nm">'+p.n+'</div><div class="nt">'+p.d+'</div></div></div>'}).join("");
   const wk=[{d:1,n:"Mon",a:"Herbs",b:"Jelq"},{d:2,n:"Tue",a:"Herbs",b:"Str 8×"},{d:3,n:"Wed",a:"Herbs",b:"Jelq"},{d:4,n:"Thu",a:"Herbs",b:"Str 8×"},{d:5,n:"Fri",a:"Herbs",b:"Jelq"},{d:6,n:"Sat",a:"Reset",b:"Str 8×"},{d:0,n:"Sun",a:"Reset",b:"Rest"}];
   document.getElementById("wkGrd").innerHTML=wk.map(x=>'<div class="dc '+(x.d===dow?"td":"")+'"><strong>'+x.n+'</strong><span>'+x.a+'</span><span>'+x.b+'</span></div>').join("");
   document.getElementById("wtrTxt").textContent=(d.w||0)+" oz";
@@ -172,7 +194,7 @@ function bp(f){try{const c=new(window.AudioContext||window.webkitAudioContext)()
 function uT(){const c=cfg();document.getElementById("tClk").textContent="00:"+String(sc).padStart(2,"0");document.getElementById("tPhs").textContent=run?(ph==="h"?c.hl:c.xl):"READY";document.getElementById("tSub").textContent="Set "+stN+"/"+c.s+" • Rep "+rp+"/"+c.r+" ("+c.h+"s/"+c.x+"s)"}
 function rstTmr(){run=0;clearInterval(tm);const c=cfg();ph="h";sc=c.h;rp=1;stN=1;document.getElementById("tBtn").textContent="Start Interval";uT()}
 function setMod(m){md=m;document.getElementById("mStd").classList.toggle("p",m==="std");document.getElementById("mRev").classList.toggle("p",m==="rev");document.getElementById("kMod").textContent=m==="std"?"Standard":"Reverse";rstTmr()}
-function togTmr(){if(run){run=0;clearInterval(tm);document.getElementById("tBtn").textContent="Resume";uT();return}run=1;document.getElementById("tBtn").textContent="Pause";bp(520);uT();tm=setInterval(()=>{const c=cfg();sc--;if(sc>0){uT();return}if(ph==="h"){ph="x";sc=c.x;bp(360)}else if(rp<c.r){rp++;ph="h";sc=c.h;bp(520)}else if(stN<c.s){stN++;rp=1;ph="h";sc=c.h;bp(660)}else{rstTmr();document.getElementById("tPhs").textContent="COMPLETE";bp(780);return}uT()},1000)}
+function togTmr(){if(run){run=0;clearInterval(tm);document.getElementById("tBtn").textContent="Resume";uT();return}run=1;document.getElementById("tBtn").textContent="Pause";bp(520);uT();tm=setInterval(()=>{const c=cfg();sc--;if(sc>0){uT();return}if(ph==="h"){ph="x";sc=c.x;bp(360)}else if(rp<c.r){rp++;ph="h";sc=c.h;bp(520)}else if(stN<c.s){stN++;rp=1;ph="h";sc=c.h;bp(660)}else{const d=gd(tk());d.c[md==="std"?"pf_std":"pf_rev"]=true;sv();rnd();rstTmr();document.getElementById("tPhs").textContent="COMPLETE";bp(780);return}uT()},1000)}
 rnd();rstTmr();
 </script>
 </body>
